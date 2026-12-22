@@ -109,41 +109,22 @@ Tambahkan kode urusan yang ingin disembunyikan di dalam array tersebut.
 
 ---
 
-## 🔄 Cara Update Data Rutin
+## Pembaruan di Kabupaten Berau
 
-Setiap kali ingin memperbarui data (misalnya seminggu sekali atau sebulan sekali):
+GitHub Actions di repositori dssd-auto menarik rekap tahun data 2025 dari SIPD setiap enam jam. Target mulai pukul 02.17, 08.17, 14.17 dan 20.17 WITA. Antrean GitHub dapat menggeser waktu aktual. Arsip 2023 dan 2024 tetap tersimpan terpisah.
 
-| Langkah | Keterangan |
-|---------|------------|
-| 1 | Login SIPD → Rekap DSSD → **F12** → **Network** → **F5** |
-| 2 | Klik request `ajax_list_pemda_keterisian` → tab **Response** → **Ctrl+A** → **Ctrl+C** |
-| 3 | Buka GitHub → **Actions** → **Update Data DSSD** → **Run workflow** |
-| 4 | Paste JSON → klik **Run workflow** |
-| 5 | Selesai ✅ — website otomatis terupdate |
+Sebelum publikasi, proses memeriksa kode daerah, daftar urusan dan konsistensi jumlah. Jika gagal, situs mempertahankan rekap terakhir. Periksa waktu di kanan atas. Status pembaruan tertunda muncul bila rekap berusia lebih dari 13 jam saat dimuat.
 
----
+Tombol **Muat ulang** membaca kembali berkas tahun terpilih. Untuk mengambil data langsung di luar jadwal, pengelola dapat menjalankan **Fetch & Update Data DSSD** di dssd-auto. Alur manual di repositori ini hanya untuk cadangan. Pastikan tahun sumber 2025 dan gunakan hanya rekap agregat tanpa data pribadi atau informasi login.
 
-## ❓ Pertanyaan Umum
-
-**Apakah data ini aman?**
-Ya. Data yang ditampilkan adalah rekap statistik yang bersifat publik. Tidak ada data pribadi atau rahasia yang ditampilkan. Password SIPD Anda tidak disimpan di mana pun.
-
-**Apakah orang lain bisa mengubah data?**
-Tidak. Hanya pemilik repository (akun GitHub Anda) yang bisa mengubah data.
-
-**Seberapa sering data harus diupdate?**
-Sesuai kebutuhan. Disarankan update setiap kali ada perubahan signifikan di SIPD, misalnya setelah deadline pengisian data.
-
-**Bagaimana jika tampilan website tidak berubah setelah update?**
-Coba tekan **Ctrl+Shift+R** (hard refresh) di browser untuk menghapus cache.
-
----
+Filter menghitung urusan. Persentase keseluruhan membagi jumlah terisi dengan jumlah digunakan. Untuk urusan bersama, SIPD memberikan angka gabungan sehingga capaian setiap OPD tidak dapat dipisahkan.
 
 ## 🛠️ Struktur File
 
 ```
 dssd-berau/
 ├── index.html          ← Tampilan website (edit di sini untuk kustomisasi)
+├── assets/berau.png    ← Lambang Kabupaten Berau
 ├── data/
 │   └── rekap.json      ← Data rekap DSSD (diupdate via GitHub Actions)
 └── .github/

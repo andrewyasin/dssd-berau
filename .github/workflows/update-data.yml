@@ -19,12 +19,15 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Simpan data baru
+        env:
+          RAW_JSON: ${{ inputs.json_data }}
         run: |
           python3 << 'PYEOF'
           import json, sys
           from datetime import datetime, timezone, timedelta
 
-          raw = r"""${{ github.event.inputs.json_data }}"""
+          import os
+          raw = os.environ["RAW_JSON"]
 
           EXCLUDE = {"3.28","3.29","5.06","5.07","9.01","9.02","9.03","7.02","7.03"}
 
@@ -45,6 +48,25 @@ jobs:
               if row.get("kodeurusan") not in EXCLUDE
           ]
 
+          with open("data/rekap.json", encoding="utf-8") as src:
+              ref = {r["kodeurusan"]: r for r in json.load(src)["data"]}
+          if len(filtered) != len(ref) or {r["kodeurusan"] for r in filtered} != set(ref):
+              sys.exit("Daftar urusan tidak sesuai")
+          for row in filtered:
+              base = ref[row["kodeurusan"]]
+              if str(row["kodepemda"]) != "6403" or base["namaurusan"] != row["namaurusan"]:
+                  sys.exit("Identitas tidak sesuai")
+              for k in base:
+                  if k.startswith("ssd_"):
+                      if not str(row[k]).isdecimal():
+                          sys.exit("Angka tidak valid")
+                      base[k] = str(row[k])
+              if (int(row["ssd_digunakan"]) + int(row["ssd_disabled"]) != int(row["ssd_jml"])
+                  or int(row["ssd_terisi"]) + int(row["ssd_tidakterisi"]) != int(row["ssd_digunakan"])):
+                  sys.exit("Jumlah tidak sesuai")
+          filtered = list(ref.values())
+          if not any(int(r["ssd_terisi"]) for r in filtered):
+              sys.exit("Semua isian kosong")
           # Timestamp WITA (UTC+8)
           wita = timezone(timedelta(hours=8))
           now_wita = datetime.now(wita)

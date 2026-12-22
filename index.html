@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Rekap Tahapan DSSD — KAB. BERAU</title>
+<link rel="icon" href="assets/berau.png">
+<title>Keterisian DSSD | Kabupaten Berau</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -171,14 +172,51 @@ footer a:hover{text-decoration:underline}
   .hero-banner::before{display:none}
   .last-updated{display:none}
 }
+
+:root{--hijau-tua:#083e35;--hijau:#08634c;--hijau-muda:#078560;--emas-deep:#895d05;--muted:#526960;--bg:#f3f7f6}
+.site-header,.hero-banner,.tahun-bar{padding-inline:max(2rem,calc((100% - 1216px)/2))}
+.site-header{gap:14px;height:80px;justify-content:flex-start;border:0;box-shadow:none}
+.site-header img{object-fit:contain}
+.logo-text{font-size:16px;color:white}
+.logo-sub,.last-updated{font-size:12px;color:#d6ebe5}
+.header-right{margin-left:auto;display:grid;gap:2px;justify-items:end}
+.live-dot{font:600 12px var(--font);color:#fff}
+.live-dot:before{animation:none;background:#7ae7b4}
+.live-dot.warn:before{background:#ffc95d}
+.hero-banner{background:radial-gradient(circle at 88% 120%,transparent 95px,#ffffff10 96px 97px,transparent 98px 144px,#ffffff10 145px 146px,transparent 147px),linear-gradient(105deg,#083e35,#08634c);padding-block:24px 30px}
+.hero-banner:before,.progress-bar-fill:after{display:none}
+.hero-title{font-size:clamp(21px,2vw,30px);letter-spacing:-.025em;margin:7px 0}
+.stat-cards{grid-template-columns:repeat(6,minmax(0,1fr));margin-bottom:16px}
+.stat-card{padding:16px}.sc-label{font-size:11px;letter-spacing:.04em}
+.ps-title{font-size:16px}.ps-pct{color:var(--hijau)}
+.progress-bar-wrap{background:#f6db93;border:0}
+.progress-bar-fill{background:#07845e;transition:width .4s}
+.progress-legend{justify-content:space-between;gap:6px}
+.pl-item{font-size:12px;color:var(--text2)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #c69014;outline-offset:2px}
+.table-wrap{overscroll-behavior-inline:contain}
+thead th{color:#fff}
+@media(max-width:1050px){.stat-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:720px){
+.site-header,.hero-banner,.tahun-bar{padding-inline:1rem}
+.site-header{position:static;height:auto;flex-wrap:wrap;padding-block:12px;gap:9px}
+.header-right{width:100%;display:flex;justify-content:space-between}
+.logo-text{font-size:14px}.last-updated,.live-dot{font-size:10px}
+.hero-banner{padding-block:16px}.hero-eyebrow,.tahun-label{display:none}
+.tahun-bar{gap:5px}.tahun-btn,.refresh-btn{padding:7px 10px;font-size:12px}
+.stat-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.stat-card{padding:12px}.ps-title{font-size:13px}.ps-pct{font-size:20px}
+.search-wrap{flex-basis:100%}.progress-section{padding:15px}
+}
 </style>
 </head>
 <body>
 
 <header class="site-header">
+  <img src="assets/berau.png" alt="Lambang Kabupaten Berau" width="44" height="53">
   <div>
-    <div class="logo-text">PEMERINTAH KAB. BERAU</div>
-    <div class="logo-sub">e-Walidata · Rekap Tahapan DSSD</div>
+    <div class="logo-text">Pemerintah Kabupaten Berau</div>
+    <div class="logo-sub">Dinas Komunikasi dan Informatika</div>
   </div>
   <div class="header-right">
     <span class="live-dot" id="live-label">memuat...</span>
@@ -188,9 +226,9 @@ footer a:hover{text-decoration:underline}
 
 <div class="hero-banner">
   <div class="hero-inner">
-    <div class="hero-eyebrow">⭐ Batiwakkal · Kabupaten Berau (6403)</div>
-    <div class="hero-title">Rekap Keterisian Data Statistik Sektoral Daerah</div>
-    <div class="hero-sub">Dashboard monitoring progress DSSD · e-Walidata SIPD · Tahun <span id="tahun-hero">2025</span></div>
+    <div class="hero-eyebrow">e-Walidata SIPD &nbsp; / &nbsp; Kabupaten Berau</div>
+    <h1 class="hero-title">Keterisian Data Statistik Sektoral Daerah</h1>
+    <div class="hero-sub">Rekap DSSD per urusan pemerintahan · Tahun data <span id="tahun-hero">2025</span></div>
   </div>
 </div>
 
@@ -199,12 +237,12 @@ footer a:hover{text-decoration:underline}
   <button class="tahun-btn" onclick="switchTahun('2023',this)">2023</button>
   <button class="tahun-btn" onclick="switchTahun('2024',this)">2024</button>
   <button class="tahun-btn active" onclick="switchTahun('2025',this)">2025</button>
-  <button class="refresh-btn" id="refresh-btn" onclick="requestRefresh()" title="Minta data ditarik ulang dari SIPD">
+  <button class="refresh-btn" id="refresh-btn" onclick="requestRefresh()" title="Baca ulang rekap terbaru untuk tahun terpilih">
     <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:13px;height:13px">
       <path d="M4 4v5h5M20 20v-5h-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
       <path d="M4.5 15a8 8 0 0014.9 2.5M19.5 9A8 8 0 004.6 6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
-    <span id="refresh-label">Refresh Data</span>
+    <span id="refresh-label">Muat ulang</span>
   </button>
 </div>
 
@@ -238,30 +276,29 @@ footer a:hover{text-decoration:underline}
 
   <div class="progress-section">
     <div class="ps-header">
-      <div class="ps-title">📊 Progress Keterisian Keseluruhan</div>
+      <div class="ps-title">Keterisian data yang digunakan</div>
       <div class="ps-pct" id="overall-pct">—%</div>
     </div>
     <div class="progress-bar-wrap">
       <div class="progress-bar-fill" id="overall-bar" style="width:0%"></div>
     </div>
     <div class="progress-legend">
-      <div class="pl-item"><div class="pl-dot" style="background:#5ECC6E"></div>Sudah terisi</div>
-      <div class="pl-item"><div class="pl-dot" style="background:var(--emas-terang)"></div>Belum terisi</div>
-      <div class="pl-item"><div class="pl-dot" style="background:#B7C7BA"></div>Tidak aktif (disabled)</div>
+      <div class="pl-item" id="summary"></div>
+      <div class="pl-item" id="schedule"></div>
     </div>
   </div>
 
   <div class="controls">
     <div class="search-wrap">
       <span class="search-icon">⌕</span>
-      <input type="text" id="search" placeholder="Cari nama urusan atau kode..." oninput="renderTable()">
+      <input type="text" id="search" aria-label="Cari urusan, OPD, atau kode" placeholder="Cari urusan, OPD, atau kode" oninput="renderTable()">
     </div>
     <button class="filter-btn active" id="filter-all" onclick="setFilter(this,'all')">Semua</button>
     <button class="filter-btn" id="filter-full" onclick="setFilter(this,'full')">100%</button>
     <button class="filter-btn" id="filter-high" onclick="setFilter(this,'high')">≥50%</button>
     <button class="filter-btn" id="filter-low" onclick="setFilter(this,'low')">&lt;50%</button>
     <button class="filter-btn" id="filter-zero" onclick="setFilter(this,'zero')">0%</button>
-    <select class="sort-select" id="sort-sel" onchange="renderTable()">
+    <select class="sort-select" id="sort-sel" aria-label="Urutkan urusan" onchange="renderTable()">
       <option value="kode">Urut: Kode</option>
       <option value="pct-desc">Urut: % Terisi ↓</option>
       <option value="pct-asc">Urut: % Terisi ↑</option>
@@ -273,7 +310,7 @@ footer a:hover{text-decoration:underline}
           <path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
           <path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        Export
+        Unduh
       </button>
       <div class="export-menu" id="export-menu">
         <button onclick="exportExcel()">
@@ -403,16 +440,8 @@ const DINAS_MAP = {
 function dinasList(kode) { return DINAS_MAP[kode] || ['—']; }
 function dinasName(kode) { return dinasList(kode).join(' + '); }
 
-// Urusan yang ditangani lebih dari satu OPD sekaligus (diturunkan otomatis dari DINAS_MAP).
-// Karena data sumber hanya agregat (tidak dipecah per-OPD), status per-OPD di bawah ini
-// adalah ESTIMASI berdasarkan % keterisian keseluruhan, bukan angka pasti per dinas.
-function multiDinasNote(kode, p) {
-  const list = dinasList(kode);
-  if (list.length < 2) return '';
-  const n = list.length;
-  if (p === 100) return `✓ Estimasi: ${n} OPD (semua) sudah selesai`;
-  if (p > 95)   return `Estimasi: salah satu dari ${n} OPD sudah selesai, sisanya hampir rampung`;
-  return `Estimasi: OPD terkait belum ada yang selesai sepenuhnya`;
+function multiDinasNote(kode) {
+  return dinasList(kode).length > 1 ? 'Data gabungan seluruh OPD pada urusan ini' : '';
 }
 
 const FILE_MAP = {
@@ -440,7 +469,7 @@ function pct(terisi, digunakan) {
   const t = parseInt(terisi) || 0;
   if (d === 0) return 0;
   if (t >= d) return 100;
-  return Math.floor((t / d) * 100); // floor, bukan round — biar 99.6% tidak jadi "100% PENUH"
+  return Math.max(0.01, Math.min(99.99, Math.round(t * 10000 / d) / 100));
 }
 function tagClass(p) {
   if (p===100) return 'tag-full';
@@ -479,10 +508,10 @@ function matchFilter(row) {
 }
 
 function renderTable() {
-  const q = document.getElementById('search').value.toLowerCase();
+  const q = document.getElementById('search').value.trim().toLowerCase();
   const sort = document.getElementById('sort-sel').value;
   let rows = allData
-    .filter(r => r.namaurusan.toLowerCase().includes(q) || r.kodeurusan.includes(q))
+    .filter(r => r.namaurusan.toLowerCase().includes(q) || r.kodeurusan.includes(q) || dinasName(r.kodeurusan).toLowerCase().includes(q))
     .filter(matchFilter);
 
   if (sort==='pct-desc') rows.sort((a,b)=>pct(b.ssd_terisi,b.ssd_digunakan)-pct(a.ssd_terisi,a.ssd_digunakan));
@@ -491,6 +520,7 @@ function renderTable() {
   else rows.sort((a,b)=>a.kodeurusan.localeCompare(b.kodeurusan));
 
   currentRows = rows;
+  document.getElementById('export-toggle').disabled = !rows.length;
 
   const tbody = document.getElementById('tbody');
   if (!rows.length) {
@@ -499,7 +529,7 @@ function renderTable() {
   }
   tbody.innerHTML = rows.map((r, i) => {
     const p = pct(r.ssd_terisi, r.ssd_digunakan);
-    const short = r.namaurusan.replace('URUSAN PEMERINTAHAN BIDANG ','').replace('URUSAN PEMERINTAHAN ','');
+    const short = r.namaurusan.replaceAll('&','&amp;').replaceAll('<','&lt;').replace('URUSAN PEMERINTAHAN BIDANG ','').replace('URUSAN PEMERINTAHAN ','');
     const note = multiDinasNote(r.kodeurusan, p);
     const noteHtml = note ? `<span style="color:var(--muted);font-style:italic;font-size:9.5px;margin-top:2px">${note}</span>` : '';
     return `<tr>
@@ -515,7 +545,7 @@ function renderTable() {
       <td class="td-num">${fmt(r.ssd_final)}</td>
       <td class="td-bar-cell">
         <div class="mini-bar-wrap"><div class="mini-bar ${barClass(p)}" style="width:${p}%"></div></div>
-        <span class="mini-pct">${p}%</span><span class="tag ${tagClass(p)}">${tagLabel(p)}</span>
+        <span class="mini-pct">${p.toLocaleString("id-ID")}%</span><span class="tag ${tagClass(p)}">${tagLabel(p)}</span>
       </td>
     </tr>`;
   }).join('');
@@ -534,60 +564,42 @@ function renderStats() {
   document.getElementById('s-terisi').textContent    = fmt(tot_terisi);
   document.getElementById('s-belum').textContent     = fmt(tot_belum);
   document.getElementById('s-disabled').textContent  = fmt(tot_disabled);
-  const p = tot_digunakan>0 ? Math.round((tot_terisi/tot_digunakan)*100) : 0;
-  document.getElementById('overall-pct').textContent = p+'%';
-  setTimeout(()=>{ document.getElementById('overall-bar').style.width = p+'%'; }, 300);
-}
-
-function computeOpdGroups() {
-  // Kelompokkan urusan berdasarkan tiap OPD (bisa >1 OPD per urusan), lalu jumlahkan data tiap grup.
-  // 1 OPD yang menangani beberapa urusan (mis. Diskominfo: Kominfo, Statistik, Persandian)
-  // dihitung sebagai 1 entitas. Urusan yang ditangani >1 OPD (mis. Trantibum: Satpol PP + BPBD)
-  // datanya ikut dihitung ke masing-masing OPD tsb (karena sumber data tidak dipecah per-OPD,
-  // ini best-effort, bukan pemisahan pasti).
-  const groups = {};
-  allData.forEach(r => {
-    dinasList(r.kodeurusan).forEach(opd => {
-      if (!groups[opd]) groups[opd] = { terisi: 0, digunakan: 0, kodes: [] };
-      groups[opd].terisi    += parseInt(r.ssd_terisi) || 0;
-      groups[opd].digunakan += parseInt(r.ssd_digunakan) || 0;
-      groups[opd].kodes.push(r.kodeurusan);
-    });
-  });
-  return groups;
+  const p = pct(tot_terisi,tot_digunakan);
+  document.getElementById('overall-pct').textContent = p.toLocaleString('id-ID',{minimumFractionDigits:2})+'%';
+  document.getElementById('overall-bar').style.width = p+'%';
+  document.getElementById('summary').textContent = fmt(tot_terisi)+' dari '+fmt(tot_digunakan)+' data terisi · '+fmt(tot_belum)+' belum terisi';
 }
 
 function updateFilterCounts() {
-  const groups = computeOpdGroups();
-  const c = { full: 0, high: 0, low: 0, zero: 0 };
-  const names = Object.keys(groups);
-  names.forEach(opd => {
-    const g = groups[opd];
-    const p = pct(g.terisi, g.digunakan);
-    if (p===100) c.full++;
-    else if (p>=50) c.high++;
-    else if (p>0) c.low++;
-    else c.zero++;
-  });
-  const allBtn = document.getElementById('filter-all');
-  allBtn.textContent = `Semua (${names.length} OPD)`;
-  allBtn.title = `${names.length} OPD unik menangani ${allData.length} urusan`;
-  document.getElementById('filter-full').textContent = `100% (${c.full})`;
-  document.getElementById('filter-high').textContent = `≥50% (${c.high})`;
-  document.getElementById('filter-low').textContent  = `<50% (${c.low})`;
-  document.getElementById('filter-zero').textContent = `0% (${c.zero})`;
-  ['filter-full','filter-high','filter-low','filter-zero'].forEach(id => {
-    document.getElementById(id).title = 'Dihitung per OPD (gabungan semua urusan yang ditangani OPD tersebut), bukan per baris urusan';
-  });
+  const c = {all:allData.length,full:0,high:0,low:0,zero:0};
+  for (const row of allData) {
+    const p = pct(row.ssd_terisi,row.ssd_digunakan);
+    c[p===100?'full':p>=50?'high':p>0?'low':'zero']++;
+  }
+  const labels = {all:'Semua urusan',full:'100%',high:'50–<100%',low:'>0–<50%',zero:'0%'};
+  for (const key of Object.keys(c)) document.getElementById('filter-'+key).textContent = labels[key]+' ('+c[key]+')';
 }
 
+let sequence = 0;
 async function loadData(tahun) {
+  const request = ++sequence;
+  const status = document.getElementById('live-label');
+  const main = document.querySelector('main');
+  const refresh = document.getElementById('refresh-btn');
+  main.hidden = true;
+  refresh.disabled = true;
+  status.classList.remove('warn');
+  document.getElementById('last-updated').textContent = '';
+  document.getElementById('footer-updated').textContent = '';
   tahun = tahun || '2025';
   const file = FILE_MAP[tahun] || FILE_MAP['2025'];
   document.getElementById('live-label').textContent = 'memuat...';
   try {
     const res = await fetch(file + '?_=' + Date.now());
+    if (!res.ok) throw Error('HTTP');
     const json = await res.json();
+    if (request !== sequence) return;
+    if (json.meta?.tahun !== tahun || json.meta.kodepemda !== '6403' || !json.data?.length) throw Error('Rekap');
     allData = (json.data || []).filter(r => !EXCLUDE_KODE.includes(r.kodeurusan));
 
     const meta = json.meta || {};
@@ -603,7 +615,11 @@ async function loadData(tahun) {
       } catch(e) { updated = meta.last_updated; }
     }
 
-    document.getElementById('live-label').textContent  = 'data tersedia';
+    const archive = tahun !== '2025';
+    const stale = !archive && !(Date.now() - Date.parse(meta.last_updated) < 13*3600000);
+    status.textContent = archive ? 'Arsip '+tahun : stale ? 'Pembaruan tertunda' : 'Data tersedia';
+    status.classList.toggle('warn',stale);
+    document.getElementById('schedule').textContent = archive ? 'Arsip tahun '+tahun : 'Jadwal sinkronisasi setiap 6 jam · WITA';
     document.getElementById('tahun-hero').textContent  = tahun;
     document.getElementById('last-updated').textContent= updated!=='—' ? 'Per: '+updated+' WITA' : '';
     document.getElementById('footer-updated').textContent = updated!=='—' ? 'Data per: '+updated+' WITA' : '';
@@ -611,10 +627,15 @@ async function loadData(tahun) {
     renderStats();
     updateFilterCounts();
     renderTable();
+    lastSeen = meta.last_updated;
+    main.hidden = false;
   } catch(e) {
-    document.getElementById('live-label').textContent = 'gagal memuat';
-    document.getElementById('tbody').innerHTML =
-      '<tr><td colspan="11"><div class="empty-state">⚠️ Gagal memuat data. Coba muat ulang halaman.</div></td></tr>';
+    if (request !== sequence) return;
+    currentRows = allData = [];
+    status.classList.add('warn');
+    status.textContent = 'Gagal memuat '+tahun+' · Coba muat ulang';
+  } finally {
+    if (request === sequence) refresh.disabled = false;
   }
 }
 
@@ -750,65 +771,15 @@ function exportPDF() {
   doc.save(exportFilename('pdf'));
 }
 
-/* ===================== REFRESH BUTTON ===================== */
-// Ganti dengan URL Cloudflare Worker yang sudah di-deploy, contoh:
-// const REFRESH_API = 'https://dssd-refresh-proxy.namaanda.workers.dev';
-const REFRESH_API = 'https://dssd-refresh-proxy.arjunanda2020.workers.dev';
-
-function setRefreshLabel(text, disabled, spinning) {
-  document.getElementById('refresh-label').textContent = text;
-  const btn = document.getElementById('refresh-btn');
-  btn.disabled = !!disabled;
-  btn.classList.toggle('spinning', !!spinning);
-}
-
-function startCooldownCountdown(seconds) {
-  let remaining = seconds;
-  setRefreshLabel(`Coba lagi ${Math.ceil(remaining/60)} menit lagi`, true, false);
-  const iv = setInterval(() => {
-    remaining--;
-    if (remaining <= 0) {
-      clearInterval(iv);
-      setRefreshLabel('Refresh Data', false, false);
-    } else {
-      setRefreshLabel(`Coba lagi ${Math.ceil(remaining/60)} menit lagi`, true, false);
-    }
-  }, 1000);
-}
-
-async function checkRefreshStatus() {
-  try {
-    const res = await fetch(`${REFRESH_API}/status`);
-    const data = await res.json();
-    if (data.cooldownRemaining > 0) startCooldownCountdown(data.cooldownRemaining);
-  } catch (e) {
-    // Kalau Worker belum di-setup / offline, tombol tetap tampil normal, cuma nanti gagal saat diklik.
+function requestRefresh(){ return loadData(currentTahun); }
+setInterval(() => {
+  if (!document.hidden && currentTahun==='2025' && !document.getElementById('refresh-btn').disabled) {
+    fetch(FILE_MAP['2025'],{cache:'no-store'}).then(r=>r.json()).then(data=>{
+      if(currentTahun==='2025' && data.meta?.last_updated && data.meta.last_updated !== lastSeen) requestRefresh();
+    }).catch(()=>{});
   }
-}
-
-async function requestRefresh() {
-  setRefreshLabel('Meminta...', true, true);
-  try {
-    const res = await fetch(`${REFRESH_API}/trigger`, { method: 'POST' });
-    const data = await res.json();
-    if (res.status === 429) {
-      startCooldownCountdown(data.cooldownRemaining);
-      return;
-    }
-    if (!data.ok) {
-      alert('Gagal meminta refresh: ' + (data.error || 'Terjadi kesalahan.'));
-      setRefreshLabel('Refresh Data', false, false);
-      return;
-    }
-    alert('Refresh diminta! Data akan diperbarui dalam 1-2 menit — muat ulang halaman ini setelah itu.');
-    startCooldownCountdown(15 * 60);
-  } catch (e) {
-    alert('Gagal menghubungi server refresh. Coba lagi nanti.');
-    setRefreshLabel('Refresh Data', false, false);
-  }
-}
-
-checkRefreshStatus();
+}, 900000);
+let lastSeen = '';
 loadData('2025');
 </script>
 </body>
