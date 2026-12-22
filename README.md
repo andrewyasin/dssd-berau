@@ -122,7 +122,7 @@ Setelah pemasangan, cukup ulangi tiga langkah ini.
 
 1. Ambil respons terbaru dari SIPD untuk tahun aktif dan simpan sebagai `sipd.json` di komputer.
 2. Jalankan kembali perintah pada langkah 3 dengan kode, tahun, dan pengecualian yang sama. Periksa hasilnya.
-3. Unggah `rekap.json` ke folder `data` pada cabang `main`. Setelah publikasi berhasil, klik **Muat ulang** di dashboard dan cocokkan waktu serta jumlah terbaru.
+3. Unggah `rekap.json` ke folder `data` pada cabang `main`. Setelah publikasi berhasil, buka kembali dashboard dan cocokkan waktu serta jumlah terbaru.
 
 ### Opsi tambahan melalui GitHub Actions
 
@@ -132,7 +132,7 @@ Jika ingin memakai tombol **Run workflow**, siapkan dahulu rekap awal melalui la
 
 Situs Kabupaten Berau menarik rekap tahun data **2025** dari SIPD **4 kali sehari** melalui repositori terpisah. Target mulai pukul **02.17, 08.17, 14.17, dan 20.17 WITA**. Antrean GitHub dapat menggeser waktu aktual. Jadwal ini tidak ikut tersalin saat Anda melakukan fork.
 
-Saat tab aktif dan tahun 2025 dipilih, dashboard memeriksa berkas publik setiap 15 menit. Tombol **Muat ulang** membaca berkas tahun terpilih saat itu juga. Keduanya tidak menjalankan penarikan baru dari SIPD. Jika penarikan gagal, rekap terakhir tetap tampil. Saat dimuat, rekap aktif yang berusia lebih dari 13 jam ditandai **Pembaruan tertunda**.
+Saat tab aktif dan tahun 2025 dipilih, dashboard memeriksa berkas publik setiap 15 menit. Dashboard juga memeriksa rekap saat pengunjung kembali ke tab tahun aktif. Pengunjung dapat memuat ulang halaman untuk melihat rekap terakhir yang sudah terbit. Hanya pengelola dan jadwal otomatis yang dapat memulai penarikan dari SIPD. Jika penarikan gagal, rekap terakhir tetap tampil. Saat dimuat, rekap aktif yang berusia lebih dari 13 jam ditandai **Pembaruan tertunda**.
 
 ## Pemecahan masalah
 
