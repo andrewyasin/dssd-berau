@@ -208,6 +208,8 @@ thead th{color:#fff}
 .stat-card{padding:12px}.ps-title{font-size:13px}.ps-pct{font-size:20px}
 .search-wrap{flex-basis:100%}.progress-section{padding:15px}
 }
+.refresh-btn[hidden],#refresh-info[hidden]{display:none}
+#refresh-info{font-size:12px;color:var(--text2);flex-basis:100%;text-align:right}
 </style>
 </head>
 <body>
@@ -237,13 +239,14 @@ thead th{color:#fff}
   <button class="tahun-btn" onclick="switchTahun('2023',this)">2023</button>
   <button class="tahun-btn" onclick="switchTahun('2024',this)">2024</button>
   <button class="tahun-btn active" onclick="switchTahun('2025',this)">2025</button>
-  <button class="refresh-btn" id="refresh-btn" onclick="requestRefresh()" title="Baca ulang rekap terbaru untuk tahun terpilih">
+  <button class="refresh-btn" id="refresh-btn" onclick="requestRefresh()" hidden disabled title="Minta rekap terbaru dari e-Walidata SIPD">
     <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:13px;height:13px">
       <path d="M4 4v5h5M20 20v-5h-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
       <path d="M4.5 15a8 8 0 0014.9 2.5M19.5 9A8 8 0 004.6 6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
-    <span id="refresh-label">Muat ulang</span>
+    <span id="refresh-label">Perbarui data</span>
   </button>
+  <span id="refresh-info" role="status" hidden></span>
 </div>
 
 <main>
@@ -581,13 +584,13 @@ function updateFilterCounts() {
 }
 
 let sequence = 0;
-async function loadData(tahun) {
+async function loadData(tahun, supplied) {
   const request = ++sequence;
   const status = document.getElementById('live-label');
   const main = document.querySelector('main');
-  const refresh = document.getElementById('refresh-btn');
   main.hidden = true;
-  refresh.disabled = true;
+  loading = true;
+  drawRefresh();
   status.classList.remove('warn');
   document.getElementById('last-updated').textContent = '';
   document.getElementById('footer-updated').textContent = '';
@@ -595,9 +598,7 @@ async function loadData(tahun) {
   const file = FILE_MAP[tahun] || FILE_MAP['2025'];
   document.getElementById('live-label').textContent = 'memuat...';
   try {
-    const res = await fetch(file + '?_=' + Date.now());
-    if (!res.ok) throw Error('HTTP');
-    const json = await res.json();
+    const json = supplied || await readReport(file);
     if (request !== sequence) return;
     if (json.meta?.tahun !== tahun || json.meta.kodepemda !== '6403' || !json.data?.length) throw Error('Rekap');
     allData = (json.data || []).filter(r => !EXCLUDE_KODE.includes(r.kodeurusan));
@@ -635,7 +636,7 @@ async function loadData(tahun) {
     status.classList.add('warn');
     status.textContent = 'Gagal memuat '+tahun+' · Coba muat ulang';
   } finally {
-    if (request === sequence) refresh.disabled = false;
+    if (request === sequence) { loading = false; drawRefresh(); }
   }
 }
 
@@ -771,16 +772,106 @@ function exportPDF() {
   doc.save(exportFilename('pdf'));
 }
 
-function requestRefresh(){ return loadData(currentTahun); }
-setInterval(() => {
-  if (!document.hidden && currentTahun==='2025' && !document.getElementById('refresh-btn').disabled) {
-    fetch(FILE_MAP['2025'],{cache:'no-store'}).then(r=>r.json()).then(data=>{
-      if(currentTahun==='2025' && data.meta?.last_updated && data.meta.last_updated !== lastSeen) requestRefresh();
-    }).catch(()=>{});
+const proxy = 'https://dssd-refresh-proxy.arjunanda2020.workers.dev';
+const publicSite = location.origin === 'https://andrewyasin.github.io' && location.pathname.startsWith('/dssd-berau/');
+const button = document.getElementById('refresh-btn');
+const info = document.getElementById('refresh-info');
+let loading = false, ready = false, sending = false, checking = false;
+let lastSeen = '', notice = '', nextAllowed = 0, waitingUntil = 0;
+
+async function readReport(file) {
+  const res = await fetch(file+'?_='+Date.now(), {cache:'no-store',signal:AbortSignal.timeout(20000)});
+  if (!res.ok) throw Error('HTTP');
+  return res.json();
+}
+
+function drawRefresh() {
+  const active = currentTahun === '2025';
+  const minutes = Math.ceil((nextAllowed-Date.now())/60000);
+  button.hidden = !active || !ready || loading;
+  button.disabled = button.hidden || sending || !!waitingUntil || minutes > 0;
+  button.classList.toggle('spinning',sending || !!waitingUntil);
+  document.getElementById('refresh-label').textContent = sending ? 'Mengirim…' :
+    waitingUntil ? 'Memperbarui…' : minutes>0 ? 'Tunggu '+minutes+' menit' : 'Perbarui data';
+  info.hidden = !active || !notice;
+  info.textContent = notice;
+}
+
+function cooldown(seconds) {
+  nextAllowed = Date.now() + Math.max(0,Number(seconds)||0)*1000;
+}
+
+async function checkService() {
+  if (!publicSite || sending || waitingUntil || document.hidden) return;
+  try {
+    const res = await fetch(proxy+'/status',{cache:'no-store',signal:AbortSignal.timeout(12000)});
+    const data = await res.json();
+    if (sending || waitingUntil) return;
+    ready = res.ok && Number.isFinite(Number(data.cooldownRemaining)) && data.cooldownRemaining != null;
+    if (ready) cooldown(data.cooldownRemaining);
+  } catch { if (!sending && !waitingUntil) ready = false; }
+  drawRefresh();
+}
+
+async function requestRefresh() {
+  if (!publicSite || currentTahun !== '2025' || button.disabled) return;
+  sending = true;
+  notice = '';
+  drawRefresh();
+  try {
+    const res = await fetch(proxy+'/trigger',{method:'POST',signal:AbortSignal.timeout(25000)});
+    const data = await res.json();
+    if (res.status === 429 || data.ok === false && data.cooldownRemaining > 0) {
+      cooldown(data.cooldownRemaining || 900);
+      notice = 'Permintaan dibatasi. Rekap baru akan tampil otomatis jika tersedia.';
+      waitingUntil = Date.now()+5*60000;
+    } else if (res.ok && data.ok) {
+      cooldown(data.cooldownRemaining || 900);
+      notice = 'Permintaan diterima. Menunggu rekap baru dari SIPD.';
+      waitingUntil = Date.now()+5*60000;
+    } else throw Error('Layanan tidak tersedia');
+  } catch {
+    ready = false;
+    notice = 'Permintaan belum terkonfirmasi. Sinkronisasi terjadwal tetap berjalan.';
+  } finally {
+    sending = false;
+    drawRefresh();
   }
-}, 900000);
-let lastSeen = '';
+}
+
+async function checkReport() {
+  if (checking || loading || document.hidden || currentTahun !== '2025') return;
+  checking = true;
+  const before = sequence;
+  try {
+    const data = await readReport(FILE_MAP['2025']);
+    if (before !== sequence || currentTahun !== '2025' || data.meta?.tahun !== '2025' ||
+        data.meta.kodepemda !== '6403' || !data.data?.length || !data.meta.last_updated) return;
+    if (!lastSeen || Date.parse(data.meta.last_updated)>Date.parse(lastSeen)) {
+      const pending = waitingUntil;
+      await loadData('2025',data);
+      if (lastSeen === data.meta.last_updated) {
+        waitingUntil = 0;
+        notice = pending ? 'Rekap terbaru sudah ditampilkan.' : '';
+        drawRefresh();
+      }
+    }
+  } catch { /* Pertahankan rekap terakhir saat jaringan terputus. */ }
+  finally { checking = false; }
+}
+
+setInterval(() => {
+  if (waitingUntil && Date.now() >= waitingUntil) {
+    waitingUntil = 0;
+    notice = 'Rekap baru belum terkonfirmasi. Periksa waktu pembaruan terakhir.';
+    checkReport();
+  } else if (waitingUntil) checkReport();
+  drawRefresh();
+},20000);
+setInterval(() => {checkReport();checkService();},900000);
+document.addEventListener('visibilitychange',()=>{if (!document.hidden) {checkReport();checkService();}});
 loadData('2025');
+checkService();
 </script>
 </body>
 </html>
