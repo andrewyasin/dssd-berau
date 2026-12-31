@@ -223,7 +223,7 @@ thead th{color:#fff}
   <div class="hero-inner">
     <div class="hero-eyebrow">e-Walidata SIPD &nbsp; / &nbsp; Kabupaten Berau</div>
     <h1 class="hero-title">Keterisian Data Statistik Sektoral Daerah</h1>
-    <div class="hero-sub">Rekap DSSD per urusan pemerintahan · Tahun data <span id="tahun-hero">2025</span></div>
+    <div class="hero-sub">Rekap DSSD per urusan pemerintahan · Tahun data <span id="tahun-hero">2026</span></div>
   </div>
 </div>
 
@@ -231,7 +231,8 @@ thead th{color:#fff}
   <span class="tahun-label">Tahun Data:</span>
   <button class="tahun-btn" onclick="switchTahun('2023',this)">2023</button>
   <button class="tahun-btn" onclick="switchTahun('2024',this)">2024</button>
-  <button class="tahun-btn active" onclick="switchTahun('2025',this)">2025</button>
+  <button class="tahun-btn" onclick="switchTahun('2025',this)">2025</button>
+  <button class="tahun-btn active" onclick="switchTahun('2026',this)">2026</button>
 </div>
 
 <main>
@@ -374,7 +375,7 @@ thead th{color:#fff}
 <script>
 let allData = [];
 let currentFilter = 'all';
-let currentTahun = '2025';
+let currentTahun = '2026';
 let currentRows = []; // rows yang sedang tampil (sudah difilter+diurutkan) - dipakai untuk export
 
 const EXCLUDE_KODE = ['3.28','3.29','5.06','5.07','9.01','9.02','9.03','7.02','7.03'];
@@ -436,6 +437,7 @@ const FILE_MAP = {
   '2023': 'data/rekap-2023.json',
   '2024': 'data/rekap-2024.json',
   '2025': 'data/rekap.json',
+  '2026': 'data/rekap-2026.json',
 };
 
 function switchTahun(tahun, btn) {
@@ -574,14 +576,18 @@ async function loadData(tahun, supplied) {
   const status = document.getElementById('live-label');
   const main = document.querySelector('main');
   main.hidden = true;
+  lastSeen = '';
+  allData = currentRows = [];
+  document.getElementById('export-menu').classList.remove('open');
   loading = true;
   status.classList.remove('warn');
   document.getElementById('last-updated').textContent = '';
   document.getElementById('footer-updated').textContent = '';
-  tahun = tahun || '2025';
-  const file = FILE_MAP[tahun] || FILE_MAP['2025'];
+  tahun = tahun || currentTahun;
+  const file = FILE_MAP[tahun];
   document.getElementById('live-label').textContent = 'memuat...';
   try {
+    if (!file) throw Error('Tahun');
     const json = supplied || await readReport(file);
     if (request !== sequence) return;
     if (json.meta?.tahun !== tahun || json.meta.kodepemda !== '6403' || !json.data?.length) throw Error('Rekap');
@@ -600,7 +606,7 @@ async function loadData(tahun, supplied) {
       } catch(e) { updated = meta.last_updated; }
     }
 
-    const archive = tahun !== '2025';
+    const archive = !['2025','2026'].includes(tahun);
     const stale = !archive && !(Date.now() - Date.parse(meta.last_updated) < 13*3600000);
     status.textContent = archive ? 'Arsip '+tahun : stale ? 'Pembaruan tertunda' : 'Data tersedia';
     status.classList.toggle('warn',stale);
@@ -764,15 +770,16 @@ async function readReport(file) {
 }
 
 async function checkReport() {
-  if (checking || loading || document.hidden || currentTahun !== '2025') return;
+  const year = currentTahun;
+  if (checking || loading || document.hidden || !['2025','2026'].includes(year)) return;
   checking = true;
   const before = sequence;
   try {
-    const data = await readReport(FILE_MAP['2025']);
-    if (before !== sequence || currentTahun !== '2025' || data.meta?.tahun !== '2025' ||
+    const data = await readReport(FILE_MAP[year]);
+    if (before !== sequence || currentTahun !== year || data.meta?.tahun !== year ||
         data.meta.kodepemda !== '6403' || !data.data?.length || !data.meta.last_updated) return;
     if (!lastSeen || Date.parse(data.meta.last_updated)>Date.parse(lastSeen)) {
-      await loadData('2025',data);
+      await loadData(year,data);
     }
   } catch { /* Pertahankan rekap terakhir saat jaringan terputus. */ }
   finally { checking = false; }
@@ -780,7 +787,7 @@ async function checkReport() {
 
 setInterval(checkReport, 900000);
 document.addEventListener('visibilitychange',checkReport);
-loadData('2025');
+loadData(currentTahun);
 </script>
 </body>
 </html>
