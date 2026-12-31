@@ -84,20 +84,20 @@ Buka [index.html](index.html) **di salinan Anda**, klik ikon pensil, lalu gunaka
 | `Kabupaten Berau`, `KAB. BERAU`, `Dinas Komunikasi dan Informatika`, `rekap-dssd-berau` | Ganti judul, instansi, teks alternatif logo, footer, judul PDF, dan nama unduhan. |
 | `assets/berau.png` | Unggah logo transparan Anda ke folder `assets`, misalnya `assets/logo.png`. Ganti kedua jalur untuk ikon tab dan logo header. |
 | `json.meta.kodepemda !== '6403'` | Ganti `6403` dengan kode dari SIPD. Pertahankan tanda kutip. |
-| `2025` | Bila tahun aktif berbeda, ganti semua kemunculan tahun aktif, termasuk tombol, `currentTahun`, `FILE_MAP`, pemeriksaan arsip, dan `loadData`. Tahun aktif tetap menunjuk ke `data/rekap.json`. |
+| `2026` dan `2025` | Untuk satu tahun, samakan `currentTahun`, `tahun-hero`, tombol aktif, dan kunci `FILE_MAP` dengan tahun sumber. Ganti kedua daftar `['2025','2026']` dengan daftar tahun yang diperbarui. Contoh satu tahun di bawah memakai `data/rekap.json`. |
 | `const EXCLUDE_KODE` | Karena pengecualian sudah dilakukan pada langkah 3, gunakan `const EXCLUDE_KODE = [];` agar aturan Berau tidak menyembunyikan urusan daerah Anda. |
 | `const DINAS_MAP` | Ganti pemetaan kode urusan dan nama OPD sesuai daerah. Jika belum tersedia, ganti seluruh deklarasi hingga penutupnya dengan `const DINAS_MAP = {};` agar nama OPD Berau tidak tampil. |
 
-**Arsip tahun sebelumnya.** Hapus tombol tahun 2023 dan 2024 beserta entri terkait di `FILE_MAP` jika belum memiliki arsip sendiri. Hapus berkas contoh Berau dari folder `data` pada salinan Anda atau ganti dengan rekap daerah Anda. Untuk menambahkan arsip, ulangi langkah 2–3 untuk setiap tahun, ubah nama hasil menjadi misalnya `rekap-2024.json`, unggah ke `data`, lalu tambahkan entri dan tombol tahun yang sesuai. Pastikan setiap tahun hanya muncul sekali.
+**Arsip tahun sebelumnya.** Hapus tombol tahun 2023, 2024, dan 2025 beserta entri terkait di `FILE_MAP` jika belum memiliki arsip sendiri. Hapus berkas contoh Berau dari folder `data` pada salinan Anda atau ganti dengan rekap daerah Anda. Untuk menambahkan arsip, ulangi langkah 2–3 untuk setiap tahun, ubah nama hasil menjadi misalnya `rekap-2024.json`, unggah ke `data`, lalu tambahkan entri dan tombol tahun yang sesuai. Pastikan setiap tahun hanya muncul sekali.
 
-**Contoh pengaturan untuk satu tahun aktif** jika tahun data Anda 2025. Ganti blok lama di masing-masing lokasi.
+**Contoh pengaturan untuk satu tahun aktif** jika tahun data Anda 2026. Ganti seluruh kelompok tombol tahun dan deklarasi `FILE_MAP` di lokasi masing-masing. Gunakan `['2026']` untuk kedua daftar tahun yang diperbarui.
 
 ```html
-<button class="tahun-btn active" onclick="switchTahun('2025',this)">2025</button>
+<button class="tahun-btn active" onclick="switchTahun('2026',this)">2026</button>
 ```
 
 ```javascript
-const FILE_MAP = { '2025': 'data/rekap.json' };
+const FILE_MAP = { '2026': 'data/rekap.json' };
 ```
 
 **Status pembaruan manual.** Cari baris yang dimulai dengan `const stale =` dan baris yang mengatur teks `schedule`. Ganti kedua baris tersebut di lokasi masing-masing agar situs Anda tidak menampilkan jadwal otomatis dan peringatan 13 jam milik Berau.
@@ -130,9 +130,11 @@ Jika ingin memakai tombol **Run workflow**, siapkan dahulu rekap awal melalui la
 
 ## Jadwal Berau
 
-Situs Kabupaten Berau menarik rekap tahun data **2025** dari SIPD **4 kali sehari** melalui repositori terpisah. Target mulai pukul **02.17, 08.17, 14.17, dan 20.17 WITA**. Antrean GitHub dapat menggeser waktu aktual. Jadwal ini tidak ikut tersalin saat Anda melakukan fork.
+Dashboard membuka **2026** secara default. [Rekap 2026](data/rekap-2026.json) dan [rekap 2025](data/rekap.json) disimpan terpisah. Tahun 2023 dan 2024 tersedia sebagai arsip. Alur impor manual bawaan hanya menulis rekap 2025.
 
-Saat tab aktif dan tahun 2025 dipilih, dashboard memeriksa berkas publik setiap 15 menit. Dashboard juga memeriksa rekap saat pengunjung kembali ke tab tahun aktif. Pengunjung dapat memuat ulang halaman untuk melihat rekap terakhir yang sudah terbit. Hanya pengelola dan jadwal otomatis yang dapat memulai penarikan dari SIPD. Jika penarikan gagal, rekap terakhir tetap tampil. Saat dimuat, rekap aktif yang berusia lebih dari 13 jam ditandai **Pembaruan tertunda**.
+Penarikan kedua tahun aktif dari SIPD dijadwalkan **4 kali sehari** melalui repositori terpisah. Target mulai pukul **02.17, 08.17, 14.17, dan 20.17 WITA**. Antrean GitHub dapat menggeser waktu aktual. Jadwal ini tidak ikut tersalin saat Anda melakukan fork.
+
+Saat tab aktif dan tahun 2025 atau 2026 dipilih, dashboard memeriksa berkas publik setiap 15 menit. Dashboard juga memeriksa rekap saat pengunjung kembali ke tab tahun aktif. Pengunjung dapat memuat ulang halaman untuk melihat rekap terakhir yang sudah terbit. Hanya pengelola dan jadwal otomatis yang dapat memulai penarikan dari SIPD. Jika penarikan gagal, rekap terakhir tetap tampil. Saat dimuat, rekap aktif yang berusia lebih dari 13 jam ditandai **Pembaruan tertunda**.
 
 ## Pemecahan masalah
 
